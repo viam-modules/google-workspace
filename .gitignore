@@ -1,0 +1,5 @@
+bin/
+module.tar.gz
+# OAuth secrets: never commit
+credentials*.json
+token*.json

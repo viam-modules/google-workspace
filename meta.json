@@ -1,0 +1,46 @@
+{
+  "$schema": "https://dl.viam.dev/module.schema.json",
+  "module_id": "viam:google-workspace",
+  "visibility": "public",
+  "url": "https://github.com/viam-modules/google-workspace",
+  "description": "Keep your Google data on your own machine: gmail-syncer copies Gmail (and attachments) into MongoDB, photos-syncer copies Google Photos to a local folder, mail gives a viam:chat-agent agent search tools over that mail, and accounts is a page that signs the syncers in to Google.",
+  "models": [
+    {
+      "api": "rdk:component:generic",
+      "model": "viam:google-workspace:gmail-syncer",
+      "short_description": "Keeps MongoDB in sync with a Gmail mailbox: messages, raw MIME and attachments."
+    },
+    {
+      "api": "rdk:component:generic",
+      "model": "viam:google-workspace:photos-syncer",
+      "short_description": "Copies a Google Photos library to a local folder from Takeout exports in Drive."
+    },
+    {
+      "api": "rdk:component:generic",
+      "model": "viam:google-workspace:mail",
+      "short_description": "Read-only mail search tools for a viam:chat-agent agent, over gmail-syncer's MongoDB."
+    },
+    {
+      "api": "rdk:component:generic",
+      "model": "viam:google-workspace:accounts",
+      "short_description": "Browser page (port 8887) that signs gmail-syncers and photos-syncers in to Google."
+    }
+  ],
+  "entrypoint": "bin/google-workspace",
+  "build": {
+    "setup": "make setup-linux",
+    "build": "make module.tar.gz",
+    "path": "module.tar.gz",
+    "arch": [
+      "linux/amd64",
+      "linux/arm64"
+    ]
+  },
+  "applications": [
+    {
+      "name": "google-accounts",
+      "type": "single_machine",
+      "entrypoint": "webapp/dist/index.html"
+    }
+  ]
+}
