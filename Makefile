@@ -24,8 +24,12 @@ webapp/node_modules: webapp/package.json webapp/package-lock.json
 	cd webapp && npm ci
 	touch $@
 
+# The registry's build image can carry NodeSource's nodejs, which bundles
+# npm and conflicts with Ubuntu's npm package: install nodejs first and
+# add npm only if it is still missing.
 setup-linux:
-	which npm > /dev/null 2>&1 || apt-get -y install nodejs npm
+	which npm > /dev/null 2>&1 || (apt-get update && apt-get -y install nodejs)
+	which npm > /dev/null 2>&1 || apt-get -y install npm
 
 test:
 	go test -race ./...
