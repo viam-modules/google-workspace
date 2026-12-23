@@ -147,7 +147,8 @@ deduplicated across accounts, and each component keeps its own token
   it needs (chat-agent 0.0.4+: `"viam_access": "off", "viam_switches": ["trafficlights"]`), and a job
   calling its `prompt` DoCommand every few minutes can act on the schedule, e.g. "if I'm in a meeting
   in room A1 now, set trafficlights to red, otherwise green". Don't combine the calendar with
-  `viam_access: full`: anyone can send you an invite, and its title and location reach the model.
+  `viam_access: full`: anyone can send you an invite, and its title and location reach the model
+  (see chat-agent's [Limiting a chat](https://github.com/viam-modules/chat-agent#limiting-a-chat)).
 
 ## photos-syncer (`viam:google-workspace:photos-syncer`, API `rdk:component:generic`)
 
