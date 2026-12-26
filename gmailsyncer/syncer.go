@@ -80,7 +80,8 @@ func (s *Syncer) Run(ctx context.Context) {
 					"Google OAuth app is in Testing mode. Sign in again from the web app's Gmail accounts page, or with auth_url)"
 			}
 			s.setError(msg)
-			s.logger.Errorw("gmail sync failed", "error", msg)
+			// In the message, not a field: log viewers and alert emails may show only the message.
+			s.logger.Errorf("gmail sync failed: %s", msg)
 			wait = backoff
 			if backoff < 10*time.Minute {
 				backoff *= 2
