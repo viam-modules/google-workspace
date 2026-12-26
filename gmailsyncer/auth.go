@@ -248,6 +248,16 @@ func ParseAuthResponse(input, wantState string) (string, error) {
 	return q.Get("code"), nil
 }
 
+// expireIfUnset marks a token with no expiry as already expired. oauth2 takes a missing or zero
+// expires_in to mean the token never expires, but Google's always do. Left alone, a dead token
+// would be reused forever: every call fails with a 401 and no refresh ever reports invalid_grant,
+// so nothing says that the user has to sign in again.
+func expireIfUnset(tok *oauth2.Token) {
+	if tok.Expiry.IsZero() {
+		tok.Expiry = time.Now()
+	}
+}
+
 // savingTokenSource persists refreshed tokens so a restart doesn't need a fresh refresh.
 type savingTokenSource struct {
 	src  oauth2.TokenSource
@@ -257,12 +267,13 @@ type savingTokenSource struct {
 }
 
 func (s *savingTokenSource) Token() (*oauth2.Token, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	tok, err := s.src.Token()
 	if err != nil {
 		return nil, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	expireIfUnset(tok) // src keeps this same token, so its next call refreshes
 	if tok.AccessToken != s.last {
 		s.last = tok.AccessToken
 		_ = SaveToken(s.path, tok)
@@ -272,5 +283,7 @@ func (s *savingTokenSource) Token() (*oauth2.Token, error) {
 
 // TokenSource returns a token source that refreshes as needed and saves new tokens to path.
 func TokenSource(ctx context.Context, conf *oauth2.Config, tok *oauth2.Token, path string) oauth2.TokenSource {
-	return &savingTokenSource{src: conf.TokenSource(ctx, tok), path: path, last: tok.AccessToken}
+	t := *tok
+	expireIfUnset(&t) // may have been saved before expireIfUnset existed
+	return &savingTokenSource{src: conf.TokenSource(ctx, &t), path: path, last: t.AccessToken}
 }
